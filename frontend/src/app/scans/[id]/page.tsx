@@ -7,32 +7,13 @@ import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { ReportViewer } from "@/components/ReportViewer";
 import { ProgressPanel } from "@/components/ProgressPanel";
 import { RiskGauge } from "@/components/RiskGauge";
-import { ScanReport, UserRole, AgentProgress, AgentName } from "@/types";
-
-const INITIAL_AGENTS: AgentProgress[] = [
-  { agent: "detection", status: "pending", progress: 0 },
-  { agent: "segmentation", status: "pending", progress: 0 },
-  { agent: "classification", status: "pending", progress: 0 },
-  { agent: "risk", status: "pending", progress: 0 },
-];
+import { ScanReport, UserRole } from "@/types";
 
 export default function ScanResultPage() {
   const { id } = useParams<{ id: string }>();
-  const ws = useScanProgress(id);
-  const [agents, setAgents] = useState<AgentProgress[]>(INITIAL_AGENTS);
-  const [done, setDone] = useState(false);
+  const { agents, done } = useScanProgress(id);
   const [report, setReport] = useState<ScanReport | null>(null);
   const [role] = useState<UserRole>("public"); // In production: read from auth context
-
-  useEffect(() => {
-    const socket = ws.current;
-    if (!socket) return;
-    socket.onmessage = (e: MessageEvent) => {
-      const msg: AgentProgress & { all_complete?: boolean } = JSON.parse(e.data);
-      if (msg.all_complete) { setDone(true); return; }
-      setAgents(prev => prev.map(a => a.agent === msg.agent ? { ...a, ...msg } : a));
-    };
-  }, [ws]);
 
   useEffect(() => {
     if (!done) return;
@@ -53,7 +34,7 @@ export default function ScanResultPage() {
           {done && report && (
             <>
               <div className="flex justify-center">
-                <RiskGauge score={0} urgency={report.urgency} />
+                <RiskGauge score={Math.round(report.overall_confidence * 100)} urgency={report.urgency} />
               </div>
               <ReportViewer
                 report={report.report_json}

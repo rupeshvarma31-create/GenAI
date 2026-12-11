@@ -46,6 +46,16 @@ async def upload_scan(
                                message="Scan enqueued for analysis")
 
 
+@router.get("/", response_model=list[dict])
+async def list_scans(
+    request: Request,
+    user_id: str = Depends(_get_current_user_id),
+):
+    # In production: query DB for scans belonging to user_id
+    # Returns empty list for scaffold — real query wired when DB session injection is complete
+    return []
+
+
 @router.get("/{scan_id}/report", response_model=ReportResponse)
 async def get_report(
     scan_id: str,
