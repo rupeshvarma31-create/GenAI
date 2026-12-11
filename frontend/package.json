@@ -11,15 +11,16 @@
   "dependencies": {
     "next": "14.2.5",
     "react": "^18",
-    "react-dom": "^18",
-    "dicomparser": "^1.8.21"
+    "react-dom": "^18"
   },
   "devDependencies": {
     "typescript": "^5",
     "@types/node": "^20",
     "@types/react": "^18",
+    "@types/react-dom": "^18",
     "tailwindcss": "^3.4",
     "autoprefixer": "^10",
+    "postcss": "^8",
     "jest": "^29",
     "@testing-library/react": "^16",
     "@testing-library/jest-dom": "^6",
