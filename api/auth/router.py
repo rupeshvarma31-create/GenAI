@@ -4,7 +4,7 @@ from fastapi import APIRouter, HTTPException, Response
 from sqlalchemy import select
 from api.auth.models import UserCreate, UserLogin, UserResponse
 from api.auth.utils import hash_password, verify_password, create_access_token
-from api.db.models import User
+from api.db.models import User, UserRole
 from api.db.session import get_session
 
 router = APIRouter(prefix="/auth", tags=["auth"])
@@ -12,6 +12,8 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 
 @router.post("/register", response_model=UserResponse, status_code=201)
 async def register(payload: UserCreate):
+    if payload.role == UserRole.ADMIN:
+        raise HTTPException(status_code=403, detail="Admin accounts cannot be self-registered")
     async with get_session() as session:
         existing = await session.scalar(select(User).where(User.email == payload.email))
         if existing:

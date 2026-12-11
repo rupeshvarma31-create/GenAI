@@ -1,9 +1,9 @@
 # api/scans/router.py
 import uuid
-import hashlib
 from fastapi import APIRouter, UploadFile, File, HTTPException, Request, Depends, WebSocket
 from api.scans.models import ScanUploadResponse, ReportResponse
 from api.websocket.manager import manager
+from api.middleware.rate_limit import limiter
 
 router = APIRouter(prefix="/scans", tags=["scans"])
 
@@ -31,6 +31,7 @@ async def get_report_by_scan_id(scan_id: str) -> dict | None:
 
 
 @router.post("/upload", response_model=ScanUploadResponse)
+@limiter.limit("10/minute")
 async def upload_scan(
     request: Request,
     file: UploadFile = File(...),
@@ -58,7 +59,7 @@ async def get_report(
     return ReportResponse(**report)
 
 
-@router.websocket("/ws/scans/{scan_id}")
+@router.websocket("/ws/{scan_id}")
 async def websocket_progress(websocket: WebSocket, scan_id: str):
     await manager.connect(scan_id, websocket)
     try:

@@ -1,0 +1,2 @@
+Generic single-database configuration with an async driver.
+Run migrations with: alembic -c api/db/migrations/alembic.ini upgrade head
