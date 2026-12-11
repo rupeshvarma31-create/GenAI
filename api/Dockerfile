@@ -2,7 +2,7 @@ FROM python:3.11-slim
 WORKDIR /app
 COPY pyproject.toml .
 RUN pip install --no-cache-dir fastapi uvicorn[standard] sqlalchemy[asyncio] asyncpg \
-    alembic pydantic pydantic-settings python-jose[cryptography] passlib[bcrypt] \
-    celery[redis] redis minio slowapi pydicom SimpleITK python-multipart httpx
+    alembic "pydantic[email]" pydantic-settings python-jose[cryptography] passlib[bcrypt] \
+    celery[redis] redis minio slowapi pydicom SimpleITK python-multipart httpx email-validator
 COPY . .
 CMD ["uvicorn", "api.main:app", "--host", "0.0.0.0", "--port", "8000", "--reload"]
