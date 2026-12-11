@@ -1,5 +1,4 @@
 import pydicom
-from pydicom.data import Dataset
 
 PHI_TAGS = [
     "PatientName", "PatientID", "PatientBirthDate", "PatientSex",

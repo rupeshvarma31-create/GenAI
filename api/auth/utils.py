@@ -1,11 +1,13 @@
 # api/auth/utils.py
-import hashlib
+import os
 from datetime import datetime, timedelta
 from passlib.context import CryptContext
-from jose import jwt, JWTError
-from api.config import get_settings
+from jose import jwt
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
+
+_JWT_SECRET = os.environ.get("JWT_SECRET_KEY", "CHANGE-ME-IN-PRODUCTION-USE-A-LONG-RANDOM-SECRET")
+_JWT_ALGORITHM = "HS256"
 
 
 def hash_password(password: str) -> str:
@@ -17,14 +19,15 @@ def verify_password(plain: str, hashed: str) -> bool:
 
 
 def create_access_token(user_id: str, role: str) -> str:
+    from api.config import get_settings
     settings = get_settings()
     expire = datetime.utcnow() + timedelta(minutes=settings.jwt_access_expire_minutes)
     return jwt.encode(
         {"sub": user_id, "role": role, "exp": expire, "type": "access"},
-        key="secret-dev-key",
-        algorithm="HS256",
+        key=_JWT_SECRET,
+        algorithm=_JWT_ALGORITHM,
     )
 
 
 def decode_token(token: str) -> dict:
-    return jwt.decode(token, key="secret-dev-key", algorithms=["HS256"])
+    return jwt.decode(token, key=_JWT_SECRET, algorithms=[_JWT_ALGORITHM])
