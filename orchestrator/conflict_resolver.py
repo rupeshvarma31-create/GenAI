@@ -13,7 +13,6 @@ def resolve_conflicts(state: ScanAnalysisState) -> ScanAnalysisState:
     risk = state["risk_result"] or {}
 
     det_present = det.get("present", False)
-    det_conf = det.get("confidence", 0.0)
     seg_volume = seg.get("whole_tumor_volume_cm3", 0.0)
 
     if not det_present and seg_volume > 1.0:

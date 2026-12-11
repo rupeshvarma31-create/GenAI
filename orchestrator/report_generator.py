@@ -3,10 +3,7 @@ import json
 import anthropic
 from orchestrator.state import ScanAnalysisState
 
-DISCLAIMER = (
-    "These findings are preliminary and must be reviewed by a qualified "
-    "medical professional before any clinical decisions are made."
-)
+DISCLAIMER = "These findings are preliminary and must be reviewed by a qualified medical professional before any clinical decisions are made."
 
 SYSTEM_PROMPT = (
     "You are a clinical radiology AI assistant generating structured reports "

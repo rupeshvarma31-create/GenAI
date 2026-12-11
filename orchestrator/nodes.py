@@ -1,5 +1,4 @@
 # orchestrator/nodes.py
-import time
 from orchestrator.state import ScanAnalysisState
 from orchestrator.conflict_resolver import resolve_conflicts
 from orchestrator.report_generator import generate_report
@@ -18,6 +17,8 @@ def await_all_agents(state: ScanAnalysisState) -> ScanAnalysisState:
     ])
     if not all_complete:
         state["report_status"] = "partial"
+    else:
+        state["report_status"] = "processing"
     return state
 
 
