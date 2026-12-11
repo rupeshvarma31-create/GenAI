@@ -12,9 +12,6 @@
     "next": "14.2.5",
     "react": "^18",
     "react-dom": "^18",
-    "@cornerstonejs/core": "^1.91.0",
-    "@cornerstonejs/dicom-image-loader": "^1.91.0",
-    "@cornerstonejs/tools": "^1.91.0",
     "dicomparser": "^1.8.21"
   },
   "devDependencies": {
