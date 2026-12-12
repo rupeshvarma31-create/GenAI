@@ -8,10 +8,11 @@ from api.db.models import Patient, Scan, Job, ScanStatus, JobStatus
 from data_pipeline.deidentify import deidentify_dicom
 from data_pipeline.storage import StorageClient
 from api.config import get_settings
-from agents.detection_agent import run_detection_agent
-from agents.segmentation_agent import run_segmentation_agent
-from agents.classification_agent import run_classification_agent
-from agents.risk_agent import run_risk_agent
+from celery import Celery
+import os as _os
+
+# Send tasks by name — avoids importing ML-heavy agent modules into the API process
+_celery = Celery(broker=_os.environ.get("REDIS_URL", "redis://redis:6379/0"))
 
 
 async def process_upload(file_bytes: bytes, user_id: str) -> str:
@@ -56,8 +57,8 @@ async def process_upload(file_bytes: bytes, user_id: str) -> str:
                 )
             )
 
-    run_detection_agent.delay(scan_id, minio_path)
-    run_segmentation_agent.delay(scan_id, minio_path)
-    run_classification_agent.delay(scan_id, minio_path)
-    run_risk_agent.delay(scan_id, minio_path, [], [])
+    _celery.send_task("agents.detection_agent.run_detection_agent", args=[scan_id, minio_path])
+    _celery.send_task("agents.segmentation_agent.run_segmentation_agent", args=[scan_id, minio_path])
+    _celery.send_task("agents.classification_agent.run_classification_agent", args=[scan_id, minio_path])
+    _celery.send_task("agents.risk_agent.run_risk_agent", args=[scan_id, minio_path, [], []])
     return scan_id
