@@ -1,7 +1,19 @@
 # agents/detection_agent.py
 import numpy as np
+import redis as sync_redis
+import json as _json
+import os as _os
+
 from agents.celery_app import app
 from agents.schemas import DetectionResult
+
+
+def _publish_progress(scan_id: str, agent: str, status: str, progress: int):
+    r = sync_redis.from_url(_os.environ.get("REDIS_URL", "redis://redis:6379/0"))
+    r.publish(f"scan:{scan_id}", _json.dumps({
+        "agent": agent, "status": status, "progress": progress
+    }))
+    r.close()
 
 
 def soft_vote_detection(probabilities: list[float]) -> float:
@@ -50,7 +62,19 @@ def run_ensemble(preprocessed_path: str) -> DetectionResult:
 @app.task(name="agents.detection_agent.run_detection_agent", bind=True, max_retries=3)
 def run_detection_agent(self, scan_id: str, preprocessed_path: str) -> dict:
     try:
+        _publish_progress(scan_id, "detection", "running", 10)
         result = run_ensemble(preprocessed_path)
+        _publish_progress(scan_id, "detection", "complete", 100)
+
+        # Store embedding for risk agent
+        r = sync_redis.from_url(_os.environ.get("REDIS_URL", "redis://redis:6379/0"))
+        r.setex(f"embedding:detection:{scan_id}", 300, _json.dumps(result.cnn_embedding))
+        r.setex(f"result:detection:{scan_id}", 300, _json.dumps(result.model_dump()))
+        r.close()
+
+        from agents.synthesis_agent import run_synthesis
+        run_synthesis.delay(scan_id)
+
         return result.model_dump()
     except Exception as exc:
         raise self.retry(exc=exc, countdown=30)

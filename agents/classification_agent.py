@@ -1,10 +1,22 @@
 # agents/classification_agent.py
 import numpy as np
+import redis as sync_redis
+import json as _json
+import os as _os
+
 from agents.celery_app import app
 from agents.schemas import ClassificationResult, TumorType, TumorGrade
 
 CLASSES = [TumorType.GLIOMA, TumorType.MENINGIOMA, TumorType.PITUITARY, TumorType.NONE]
 GRADES = [TumorGrade.I, TumorGrade.II, TumorGrade.III, TumorGrade.IV]
+
+
+def _publish_progress(scan_id: str, agent: str, status: str, progress: int):
+    r = sync_redis.from_url(_os.environ.get("REDIS_URL", "redis://redis:6379/0"))
+    r.publish(f"scan:{scan_id}", _json.dumps({
+        "agent": agent, "status": status, "progress": progress
+    }))
+    r.close()
 
 
 def _run_efficientnet(volume: np.ndarray) -> tuple[np.ndarray, list[float]]:
@@ -41,6 +53,19 @@ def run_ensemble(preprocessed_path: str) -> ClassificationResult:
 @app.task(name="agents.classification_agent.run_classification_agent", bind=True, max_retries=3)
 def run_classification_agent(self, scan_id: str, preprocessed_path: str) -> dict:
     try:
-        return run_ensemble(preprocessed_path).model_dump()
+        _publish_progress(scan_id, "classification", "running", 10)
+        result = run_ensemble(preprocessed_path)
+        _publish_progress(scan_id, "classification", "complete", 100)
+
+        # Store embedding and result for risk agent and synthesis
+        r = sync_redis.from_url(_os.environ.get("REDIS_URL", "redis://redis:6379/0"))
+        r.setex(f"embedding:classification:{scan_id}", 300, _json.dumps(result.cnn_embedding))
+        r.setex(f"result:classification:{scan_id}", 300, _json.dumps(result.model_dump()))
+        r.close()
+
+        from agents.synthesis_agent import run_synthesis
+        run_synthesis.delay(scan_id)
+
+        return result.model_dump()
     except Exception as exc:
         raise self.retry(exc=exc, countdown=30)

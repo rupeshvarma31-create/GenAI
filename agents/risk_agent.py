@@ -1,7 +1,19 @@
 # agents/risk_agent.py
 import numpy as np
+import redis as sync_redis
+import json as _json
+import os as _os
+
 from agents.celery_app import app
 from agents.schemas import RiskResult, UrgencyLevel
+
+
+def _publish_progress(scan_id: str, agent: str, status: str, progress: int):
+    r = sync_redis.from_url(_os.environ.get("REDIS_URL", "redis://redis:6379/0"))
+    r.publish(f"scan:{scan_id}", _json.dumps({
+        "agent": agent, "status": status, "progress": progress
+    }))
+    r.close()
 
 
 def score_to_urgency(score: float) -> UrgencyLevel:
@@ -56,6 +68,27 @@ def run_risk_agent(
     classification_embedding: list[float],
 ) -> dict:
     try:
-        return run_ensemble(preprocessed_path, detection_embedding, classification_embedding).model_dump()
+        _publish_progress(scan_id, "risk", "running", 10)
+
+        # Try to get embeddings from Redis if not passed
+        if not detection_embedding:
+            r = sync_redis.from_url(_os.environ.get("REDIS_URL", "redis://redis:6379/0"))
+            det_raw = r.get(f"embedding:detection:{scan_id}")
+            cls_raw = r.get(f"embedding:classification:{scan_id}")
+            detection_embedding = _json.loads(det_raw) if det_raw else []
+            classification_embedding = _json.loads(cls_raw) if cls_raw else []
+            r.close()
+
+        result = run_ensemble(preprocessed_path, detection_embedding, classification_embedding)
+        _publish_progress(scan_id, "risk", "complete", 100)
+
+        r = sync_redis.from_url(_os.environ.get("REDIS_URL", "redis://redis:6379/0"))
+        r.setex(f"result:risk:{scan_id}", 300, _json.dumps(result.model_dump()))
+        r.close()
+
+        from agents.synthesis_agent import run_synthesis
+        run_synthesis.delay(scan_id)
+
+        return result.model_dump()
     except Exception as exc:
         raise self.retry(exc=exc, countdown=30)

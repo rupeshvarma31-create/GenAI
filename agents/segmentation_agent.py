@@ -1,7 +1,19 @@
 # agents/segmentation_agent.py
 import numpy as np
+import redis as sync_redis
+import json as _json
+import os as _os
+
 from agents.celery_app import app
 from agents.schemas import SegmentationResult
+
+
+def _publish_progress(scan_id: str, agent: str, status: str, progress: int):
+    r = sync_redis.from_url(_os.environ.get("REDIS_URL", "redis://redis:6379/0"))
+    r.publish(f"scan:{scan_id}", _json.dumps({
+        "agent": agent, "status": status, "progress": progress
+    }))
+    r.close()
 
 
 def voxel_majority_vote(masks: list[np.ndarray]) -> np.ndarray:
@@ -46,6 +58,17 @@ def run_ensemble(preprocessed_path: str) -> SegmentationResult:
 @app.task(name="agents.segmentation_agent.run_segmentation_agent", bind=True, max_retries=3)
 def run_segmentation_agent(self, scan_id: str, preprocessed_path: str) -> dict:
     try:
-        return run_ensemble(preprocessed_path).model_dump()
+        _publish_progress(scan_id, "segmentation", "running", 10)
+        result = run_ensemble(preprocessed_path)
+        _publish_progress(scan_id, "segmentation", "complete", 100)
+
+        r = sync_redis.from_url(_os.environ.get("REDIS_URL", "redis://redis:6379/0"))
+        r.setex(f"result:segmentation:{scan_id}", 300, _json.dumps(result.model_dump()))
+        r.close()
+
+        from agents.synthesis_agent import run_synthesis
+        run_synthesis.delay(scan_id)
+
+        return result.model_dump()
     except Exception as exc:
         raise self.retry(exc=exc, countdown=30)
