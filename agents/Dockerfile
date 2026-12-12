@@ -4,5 +4,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends gcc g++ && rm -
 RUN pip install --no-cache-dir numpy scipy
 RUN pip install --no-cache-dir celery[redis] redis minio pydantic nibabel \
     scikit-learn xgboost pyradiomics SimpleITK httpx
+RUN pip install --no-cache-dir langgraph anthropic
 COPY . .
 CMD ["celery", "-A", "agents.celery_app.app", "worker", "--loglevel=info", "--concurrency=4"]
