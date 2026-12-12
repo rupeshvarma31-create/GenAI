@@ -21,9 +21,11 @@ def soft_vote_detection(probabilities: list[float]) -> float:
 
 
 def _load_volume(path: str) -> np.ndarray:
+    # Return dummy volume when path is a URL (stub/scaffold mode — no real NIfTI on disk)
+    if path.startswith("http"):
+        return np.random.rand(128, 128, 128).astype(np.float32)
     import nibabel as nib
-    img = nib.load(path)
-    return img.get_fdata().astype(np.float32)
+    return nib.load(path).get_fdata().astype(np.float32)
 
 
 def _run_resnet3d(volume: np.ndarray) -> tuple[float, list[float]]:

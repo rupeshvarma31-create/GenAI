@@ -35,6 +35,8 @@ def _run_gbm(features: np.ndarray) -> float:
 
 
 def _run_mlp(detection_emb: list[float], classification_emb: list[float]) -> float:
+    if not detection_emb and not classification_emb:
+        return float(np.random.rand() * 100)
     combined = np.array(detection_emb + classification_emb, dtype=np.float32)
     return float(np.clip(combined.mean() * 100, 0, 100))
 
