@@ -29,10 +29,7 @@ def _load_volume(path: str) -> np.ndarray:
 
 
 def _run_resnet3d(volume: np.ndarray) -> tuple[float, list[float]]:
-    # Returns (tumor_probability, cnn_embedding)
-    # In production: load model from MLflow registry and run inference
-    # Stub returns random values for scaffolding tests
-    import torch
+    # Stub — returns random values; in production loads model from MLflow
     prob = float(np.random.rand())
     embedding = np.random.rand(512).tolist()
     return prob, embedding
