@@ -13,6 +13,7 @@ class ScanAnalysisState(TypedDict):
     conflict_flags: list[str]
     overall_confidence: float
     structured_report: dict | None
+    evidence_chunks: list
     report_status: Literal["pending", "partial", "complete", "failed"]
 
 
@@ -28,5 +29,6 @@ def make_initial_state(scan_id: str, patient_id: str, mri_sequences: dict) -> Sc
         conflict_flags=[],
         overall_confidence=0.0,
         structured_report=None,
+        evidence_chunks=[],
         report_status="pending",
     )
