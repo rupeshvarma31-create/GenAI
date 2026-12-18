@@ -7,6 +7,7 @@ import { DisclaimerBanner } from "@/components/DisclaimerBanner";
 import { ReportViewer } from "@/components/ReportViewer";
 import { ProgressPanel } from "@/components/ProgressPanel";
 import { RiskGauge } from "@/components/RiskGauge";
+import { QAPanel } from "@/components/QAPanel";
 import { ScanReport, UserRole } from "@/types";
 
 export default function ScanResultPage() {
@@ -42,6 +43,7 @@ export default function ScanResultPage() {
                 overallConfidence={report.overall_confidence}
                 urgency={report.urgency}
               />
+              <QAPanel scanId={id} />
             </>
           )}
           {done && !report && (

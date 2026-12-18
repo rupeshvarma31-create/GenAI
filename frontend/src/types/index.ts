@@ -40,3 +40,15 @@ export interface ScanReport {
   urgency: "low" | "moderate" | "high" | "critical";
   disclaimer_shown: true;
 }
+
+export interface RagCitation {
+  doc_title: string;
+  source: string;
+  snippet: string;
+}
+
+export interface RagAnswer {
+  answer: string;
+  citations: RagCitation[];
+  sufficient: boolean;
+}
