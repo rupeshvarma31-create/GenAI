@@ -80,7 +80,7 @@ def generate_node(state: RagState) -> RagState:
 def insufficient_node(state: RagState) -> RagState:
     state["answer"] = (
         "The knowledge corpus does not contain enough information to answer "
-        f"this reliably. {DISCLAIMER}"
+        f"this reliably.\n\n{DISCLAIMER}"
     )
     state["citations"] = []
     state["sufficient"] = False
