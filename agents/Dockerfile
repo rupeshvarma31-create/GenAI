@@ -5,6 +5,7 @@ RUN pip install --no-cache-dir numpy scipy
 RUN pip install --no-cache-dir celery[redis] redis minio pydantic nibabel \
     scikit-learn xgboost pyradiomics SimpleITK httpx
 RUN pip install --no-cache-dir langgraph anthropic
+RUN pip install --no-cache-dir torch --index-url https://download.pytorch.org/whl/cpu
 RUN pip install --no-cache-dir sentence-transformers langchain-text-splitters pyyaml psycopg[binary]
 RUN pip install --no-cache-dir pytest pytest-asyncio
 ENV PYTHONPATH=/app
