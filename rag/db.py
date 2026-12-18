@@ -11,6 +11,8 @@ def get_connection():
 def ensure_schema() -> None:
     settings = get_settings()
     dim = settings.embedding_dim
+    if not isinstance(dim, int):
+        raise TypeError(f"embedding_dim must be int, got {type(dim)}")
     with get_connection() as conn, conn.cursor() as cur:
         cur.execute("CREATE EXTENSION IF NOT EXISTS vector;")
         cur.execute(f"""

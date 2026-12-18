@@ -12,7 +12,11 @@ def _model():
 
 def embed_text(text: str) -> list[float]:
     vec = _model().encode(text, normalize_embeddings=True)
-    return [float(x) for x in vec]
+    out = [float(x) for x in vec]
+    expected = get_settings().embedding_dim
+    if len(out) != expected:
+        raise ValueError(f"embedding dim {len(out)} != configured {expected}; check embedding_model")
+    return out
 
 
 def embed_texts(texts: list[str]) -> list[list[float]]:

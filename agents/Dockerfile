@@ -6,6 +6,7 @@ RUN pip install --no-cache-dir celery[redis] redis minio pydantic nibabel \
     scikit-learn xgboost pyradiomics SimpleITK httpx
 RUN pip install --no-cache-dir langgraph anthropic
 RUN pip install --no-cache-dir sentence-transformers langchain-text-splitters pyyaml psycopg[binary]
+RUN pip install --no-cache-dir pytest pytest-asyncio
 ENV PYTHONPATH=/app
 COPY . .
 CMD ["celery", "-A", "agents.celery_app.app", "worker", "--loglevel=info", "--concurrency=4"]
