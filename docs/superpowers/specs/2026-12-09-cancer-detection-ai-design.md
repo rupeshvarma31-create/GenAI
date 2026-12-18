@@ -2,7 +2,7 @@
 
 **Date:** 2026-12-09  
 **Status:** Approved  
-**Author:** Shweta Saxena  
+**Author:** Rupesh Varma
 **Type:** Clinical Decision Support Tool
 
 ---
