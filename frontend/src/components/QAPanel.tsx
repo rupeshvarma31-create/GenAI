@@ -67,7 +67,14 @@ export function QAPanel({ scanId }: Props) {
               </p>
               <ul style={{ color: "#9ca3af", fontSize: "0.8rem", listStyle: "disc", paddingLeft: "1.25rem" }}>
                 {answer.citations.map((c, i) => (
-                  <li key={i}><strong>{c.doc_title}</strong> — {c.source}</li>
+                  <li key={c.doc_title + String(i)} style={{ marginBottom: "0.35rem" }}>
+                    <strong>{c.doc_title}</strong> — {c.source}
+                    {c.snippet && (
+                      <span style={{ display: "block", color: "#6b7280", fontStyle: "italic", marginTop: "0.15rem" }}>
+                        &ldquo;{c.snippet}&rdquo;
+                      </span>
+                    )}
+                  </li>
                 ))}
               </ul>
             </div>

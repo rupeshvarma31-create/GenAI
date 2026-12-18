@@ -36,6 +36,8 @@ async def rag_query(
     payload: RagQueryRequest,
     user_id: str = Depends(_get_current_user_id),
 ):
+    if answer_question is None:
+        raise HTTPException(status_code=503, detail="RAG service unavailable")
     scan_context = await _scan_context(payload.scan_id)
     task_type = "classification" if payload.scan_id else None
     answer = answer_question(payload.question, task_type=task_type, scan_context=scan_context)
