@@ -39,6 +39,17 @@ def truncate_chunks() -> None:
         conn.commit()
 
 
+def ensure_vector_index() -> None:
+    # Create the ivfflat cosine index AFTER rows exist so centroids can train.
+    # lists=1 is appropriate for a small curated corpus; raise for larger sets.
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            "CREATE INDEX IF NOT EXISTS corpus_chunks_embedding_idx "
+            "ON corpus_chunks USING ivfflat (embedding vector_cosine_ops) WITH (lists = 1);"
+        )
+        conn.commit()
+
+
 def _vec_literal(embedding: list[float]) -> str:
     return "[" + ",".join(str(x) for x in embedding) + "]"
 

@@ -25,6 +25,8 @@ def ingest_corpus(corpus_dir: str) -> int:
                 db.insert_chunk(conn, chunk, vec, source, task_type, title, idx)
                 total += 1
         conn.commit()
+    # Build the ivfflat vector index now that rows exist (centroid training).
+    db.ensure_vector_index()
     return total
 
 

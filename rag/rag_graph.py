@@ -70,7 +70,17 @@ def generate_node(state: RagState) -> RagState:
             "content": f"Question: {state['question']}{scan_ctx}\n\nContext:\n{context}",
         }],
     )
-    data = json.loads(resp.content[0].text)
+    try:
+        data = json.loads(resp.content[0].text)
+    except (json.JSONDecodeError, IndexError):
+        # LLM returned non-JSON (prose, code fence, or truncation) — fail safe
+        state["answer"] = (
+            "The assistant could not produce a grounded answer from the "
+            f"available references. {DISCLAIMER}"
+        )
+        state["citations"] = []
+        state["sufficient"] = False
+        return state
     state["answer"] = data.get("answer", "") + f"\n\n{DISCLAIMER}"
     state["citations"] = data.get("citations", [])
     state["sufficient"] = True
