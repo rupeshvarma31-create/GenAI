@@ -60,7 +60,7 @@ def search_chunks(conn, query_embedding, task_type, k) -> list[dict]:
             """SELECT content, source, doc_title,
                       1 - (embedding <=> %s::vector) AS similarity
                FROM corpus_chunks
-               WHERE (%s IS NULL OR task_type = %s)
+               WHERE (%s::text IS NULL OR task_type = %s::text)
                ORDER BY embedding <=> %s::vector
                LIMIT %s""",
             (qvec, task_type, task_type, qvec, k),
